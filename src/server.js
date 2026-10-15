@@ -43,7 +43,50 @@ app.get("/download", (req, res) => {
 
 // 8. Code injection: eval() on the request body
 app.post("/calc", (req, res) => {
-  res.json({ result: eval(req.body) });
+  if (typeof req.body !== "string" || req.body.length > 1000) {
+    return res.status(400).json({ error: "Invalid arithmetic expression" });
+  }
+  const tokens = req.body.match(/(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|\S/g) || [];
+  let i = 0;
+  function factor() {
+    const token = tokens[i++];
+    if (token === "+") return factor();
+    if (token === "-") return -factor();
+    if (token === "(") {
+      const value = expression();
+      if (tokens[i++] !== ")") throw new Error("Invalid expression");
+      return value;
+    }
+    if (!/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(token)) {
+      throw new Error("Invalid expression");
+    }
+    return Number(token);
+  }
+  function term() {
+    let value = factor();
+    while (["*", "/", "%"].includes(tokens[i])) {
+      const op = tokens[i++];
+      const right = factor();
+      value = op === "*" ? value * right : op === "/" ? value / right : value % right;
+    }
+    return value;
+  }
+  function expression() {
+    let value = term();
+    while (["+", "-"].includes(tokens[i])) {
+      const op = tokens[i++];
+      const right = term();
+      value = op === "+" ? value + right : value - right;
+    }
+    return value;
+  }
+  try {
+    const result = expression();
+    if (i !== tokens.length) throw new Error("Invalid expression");
+    res.json({ result });
+  } catch (err) {
+    res.status(400).json({ error: "Invalid arithmetic expression" });
+  }
 });
 
 // 9. IDOR: any order returned, no ownership check
