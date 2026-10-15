@@ -1,0 +1,13 @@
+{
+  "name": "test-vulnerabilities",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Deliberately vulnerable practice app for VulnTrek Code fix agent testing. Never deploy.",
+  "main": "src/server.js",
+  "dependencies": {
+    "express": "4.16.0",
+    "lodash": "4.17.4",
+    "minimist": "0.0.8",
+    "sqlite3": "5.0.0"
+  }
+}
