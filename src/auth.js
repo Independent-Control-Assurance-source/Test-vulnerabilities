@@ -1,6 +1,7 @@
-// 7. Weak hashing: passwords stored with MD5
+// 7. Password hashing with scrypt
 const crypto = require("crypto");
 function hashPassword(pw) {
-  return crypto.createHash("md5").update(String(pw)).digest("hex");
+  const salt = crypto.randomBytes(16).toString("hex");
+  return salt + ":" + crypto.scryptSync(String(pw), salt, 64).toString("hex");
 }
 module.exports = { hashPassword };
