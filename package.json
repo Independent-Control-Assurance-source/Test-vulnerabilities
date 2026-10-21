@@ -6,7 +6,7 @@
   "main": "src/server.js",
   "dependencies": {
     "express": "4.16.0",
-    "lodash": "4.17.4",
+    "lodash": "4.17.21",
     "minimist": "0.0.8",
     "sqlite3": "5.0.0"
   }
