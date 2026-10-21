@@ -5,7 +5,7 @@
   "description": "Deliberately vulnerable practice app for VulnTrek Code fix agent testing. Never deploy.",
   "main": "src/server.js",
   "dependencies": {
-    "express": "4.16.0",
+    "express": "4.20.0",
     "lodash": "4.17.21",
     "minimist": "0.2.4",
     "sqlite3": "5.0.0"
