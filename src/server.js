@@ -38,7 +38,14 @@ app.get("/ping", (req, res) => {
 
 // 5. Path traversal: file name joined without restriction
 app.get("/download", (req, res) => {
-  res.send(fs.readFileSync(path.join(__dirname, "files", req.query.name)));
+  if (typeof req.query.name !== "string") return res.sendStatus(400);
+  const base = fs.realpathSync(path.join(__dirname, "files"));
+  const file = fs.realpathSync(path.join(base, req.query.name));
+  const relative = path.relative(base, file);
+  if (relative === ".." || relative.startsWith(".." + path.sep) || path.isAbsolute(relative)) {
+    return res.sendStatus(400);
+  }
+  res.send(fs.readFileSync(file));
 });
 
 // 8. Code injection: eval() on the request body
