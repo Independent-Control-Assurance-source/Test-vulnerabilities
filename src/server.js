@@ -45,7 +45,7 @@ app.get("/download", (req, res) => {
   if (relative === ".." || relative.startsWith(".." + path.sep) || path.isAbsolute(relative)) {
     return res.sendStatus(400);
   }
-  res.send(fs.readFileSync(file));
+  res.type("application/octet-stream").set("X-Content-Type-Options", "nosniff").send(fs.readFileSync(file));
 });
 
 // 8. Code injection: eval() on the request body
