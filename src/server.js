@@ -22,7 +22,7 @@ app.get("/login", (req, res) => {
 
 // 2. Reflected XSS: search term echoed back unescaped
 app.get("/search", (req, res) => {
-  res.send("<h1>Results for " + String(req.query.q).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&#39;") + "</h1>");
+  res.json("<h1>Results for " + String(req.query.q).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&#39;") + "</h1>");
 });
 
 // 3. Stored XSS: comments stored and rendered as raw HTML
