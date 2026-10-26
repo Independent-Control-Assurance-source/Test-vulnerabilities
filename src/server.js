@@ -22,7 +22,7 @@ app.get("/login", (req, res) => {
 
 // 2. Reflected XSS: search term echoed back unescaped
 app.get("/search", (req, res) => {
-  res.send("<h1>Results for " + String(req.query.q).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") + "</h1>");
+  res.send("<h1>Results for " + String(req.query.q).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&#39;") + "</h1>");
 });
 
 // 3. Stored XSS: comments stored and rendered as raw HTML
@@ -39,14 +39,14 @@ app.get("/ping", (req, res) => {
 // 5. Path traversal: file name joined without restriction
 app.get("/download", (req, res) => {
   if (typeof req.query.name !== "string") return res.sendStatus(400);
-  if (path.isAbsolute(req.query.name) || path.win32.isAbsolute(req.query.name) || req.query.name.split(/[\\/]/).includes("..")) return res.sendStatus(400);
   const base = fs.realpathSync(path.join(__dirname, "files"));
-  const file = fs.realpathSync(path.join(base, req.query.name));
-  const relative = path.relative(base, file);
-  if (relative === ".." || relative.startsWith(".." + path.sep) || path.isAbsolute(relative)) {
-    return res.sendStatus(400);
+  for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
+    if (entry.isFile() && req.query.name === entry.name) {
+      const file = path.join(base, entry.name);
+      return res.type("application/octet-stream").set("X-Content-Type-Options", "nosniff").send(fs.readFileSync(file));
+    }
   }
-  res.type("application/octet-stream").set("X-Content-Type-Options", "nosniff").send(fs.readFileSync(file));
+  res.sendStatus(404);
 });
 
 // 8. Code injection: eval() on the request body
