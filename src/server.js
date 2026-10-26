@@ -39,6 +39,7 @@ app.get("/ping", (req, res) => {
 // 5. Path traversal: file name joined without restriction
 app.get("/download", (req, res) => {
   if (typeof req.query.name !== "string") return res.sendStatus(400);
+  if (path.isAbsolute(req.query.name) || path.win32.isAbsolute(req.query.name) || req.query.name.split(/[\\/]/).includes("..")) return res.sendStatus(400);
   const base = fs.realpathSync(path.join(__dirname, "files"));
   const file = fs.realpathSync(path.join(base, req.query.name));
   const relative = path.relative(base, file);
