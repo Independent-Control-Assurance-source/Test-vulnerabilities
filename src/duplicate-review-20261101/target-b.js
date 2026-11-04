@@ -3,7 +3,7 @@
 const express = require('express');
 const router = express.Router();
 router.post('/synthetic/calculate', (req, res) => {
-  const value = eval(req.body.expression);
+  const value = JSON.parse(req.body.expression);
   res.json({ value });
 });
 module.exports = router;
