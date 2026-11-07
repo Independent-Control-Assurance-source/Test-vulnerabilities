@@ -12,9 +12,67 @@ router.get('/reports/search', (req, res) => {
   });
 });
 
-// Planted issue 2: code injection - eval on request data.
+// Calculate arithmetic without executing request data as JavaScript.
 router.post('/reports/calc', (req, res) => {
-  const result = eval(req.body.expression);
+  const expression = req.body.expression;
+  let result = expression;
+  if (typeof expression === 'string') {
+    let offset = 0;
+    const peek = () => {
+      while (/\s/.test(expression[offset] || '') && offset < expression.length) offset++;
+      return expression.slice(offset);
+    };
+    const fail = () => { throw new SyntaxError('Invalid arithmetic expression'); };
+    const primary = () => {
+      const rest = peek();
+      if (rest[0] === '(') {
+        offset++;
+        const value = sum();
+        if (peek()[0] !== ')') fail();
+        offset++;
+        return value;
+      }
+      const number = /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(rest);
+      if (!number) fail();
+      offset += number[0].length;
+      return Number(number[0]);
+    };
+    const power = () => {
+      const value = primary();
+      if (!peek().startsWith('**')) return value;
+      offset += 2;
+      return value ** unary();
+    };
+    const unary = () => {
+      const operator = peek()[0];
+      if (operator !== '+' && operator !== '-') return power();
+      offset++;
+      const value = unary();
+      return operator === '-' ? -value : value;
+    };
+    const product = () => {
+      let value = unary();
+      while (true) {
+        const operator = peek()[0];
+        if (!['*', '/', '%'].includes(operator)) return value;
+        offset++;
+        const right = unary();
+        value = operator === '*' ? value * right : operator === '/' ? value / right : value % right;
+      }
+    };
+    const sum = () => {
+      let value = product();
+      while (true) {
+        const operator = peek()[0];
+        if (operator !== '+' && operator !== '-') return value;
+        offset++;
+        const right = product();
+        value = operator === '+' ? value + right : value - right;
+      }
+    };
+    result = peek() ? sum() : undefined;
+    if (peek()) fail();
+  }
   res.json({ result });
 });
 
