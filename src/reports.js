@@ -7,7 +7,7 @@ const db = mysql.createConnection({ host: 'localhost', user: 'app', database: 'd
 // Planted issue 1: SQL injection - query built from user input.
 router.get('/reports/search', (req, res) => {
   const term = req.query.term;
-  db.query("SELECT * FROM reports WHERE title = '" + term + "'", (err, rows) => {
+  db.query("SELECT * FROM reports WHERE title = ?", [String(term)], (err, rows) => {
     res.json(rows);
   });
 });
