@@ -4,6 +4,7 @@ const sqlite3 = require("sqlite3");
 const { exec } = require("child_process");
 const path = require("path");
 const fs = require("fs");
+const crypto = require("crypto");
 const config = require("./config");
 const { hashPassword } = require("./auth");
 
@@ -42,8 +43,9 @@ app.get("/download", (req, res) => {
   const base = fs.realpathSync(path.join(__dirname, "files"));
   for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
     if (entry.isFile() && req.query.name === entry.name) {
-      const file = path.join(base, entry.name);
-      return res.type("application/octet-stream").set("X-Content-Type-Options", "nosniff").send(fs.readFileSync(file));
+      const resolved = fs.realpathSync(path.join(base, entry.name));
+      if (!resolved.startsWith(base + path.sep)) return res.sendStatus(400);
+      return res.type("application/octet-stream").set("X-Content-Type-Options", "nosniff").send(fs.readFileSync(resolved));
     }
   }
   res.sendStatus(404);
@@ -102,4 +104,7 @@ app.get("/orders/:id", (req, res) => {
   db.get("SELECT * FROM orders WHERE id = ?", [req.params.id], (e, row) => res.json(row));
 });
 
-app.listen(3000, () => console.log("practice app on 3000, key", config.paymentApiKey));
+app.listen(3000, () => {
+  const hashedKey = crypto.createHash("sha256").update(config.paymentApiKey).digest("hex");
+  console.log("practice app on 3000, key hash", hashedKey);
+});
