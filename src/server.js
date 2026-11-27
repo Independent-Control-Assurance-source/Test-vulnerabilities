@@ -34,7 +34,11 @@ app.get("/comments", (req, res) => {
 
 // 4. Command injection: host passed straight to a shell
 app.get("/ping", (req, res) => {
-  exec("ping -c 1 " + req.query.host, (err, out) => res.send(out));
+  const host = String(req.query.host || "");
+  if (!/^[a-zA-Z0-9.-]+$/.test(host)) {
+    return res.status(400).send("Invalid host");
+  }
+  exec("ping -c 1 " + host, (err, out) => res.send(out));
 });
 
 // 5. Path traversal: file name joined without restriction
