@@ -5,7 +5,7 @@ const router = express.Router();
 
 router.get("/cnl-proof/calc", (req, res) => {
   const expression = req.query.expr;
-  const result = eval("(" + expression + ")");
+  const result = Function('"use strict"; return (' + expression + ')')();
   res.send(String(result));
 });
 
