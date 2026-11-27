@@ -1,7 +1,7 @@
 // PRACTICE APP - DELIBERATELY VULNERABLE. NEVER DEPLOY.
 const express = require("express");
 const sqlite3 = require("sqlite3");
-const { exec } = require("child_process");
+const { execFile } = require("child_process");
 const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
@@ -38,7 +38,7 @@ app.get("/ping", (req, res) => {
   if (!/^[a-zA-Z0-9.-]+$/.test(host)) {
     return res.status(400).send("Invalid host");
   }
-  exec("ping -c 1 " + host, (err, out) => res.send(out));
+  execFile("ping", ["-c", "1", host], (err, out) => res.send(out));
 });
 
 // 5. Path traversal: file name joined without restriction
