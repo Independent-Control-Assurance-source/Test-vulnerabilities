@@ -42,7 +42,7 @@ app.get("/download", (req, res) => {
   if (typeof req.query.name !== "string") return res.sendStatus(400);
   const base = fs.realpathSync(path.join(__dirname, "files"));
   for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
-    if (entry.isFile() && req.query.name === entry.name) {
+    if (entry.isFile() && crypto.timingSafeEqual(Buffer.from(req.query.name), Buffer.from(entry.name))) {
       const resolved = fs.realpathSync(path.join(base, entry.name));
       if (!resolved.startsWith(base + path.sep)) return res.sendStatus(400);
       return res.type("application/octet-stream").set("X-Content-Type-Options", "nosniff").send(fs.readFileSync(resolved));
