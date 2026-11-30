@@ -1,0 +1,8 @@
+# Default repository owner (updates the Test-vulnerabilities application owner automatically)
+* @Independent-Control-Assurance-source
+
+# Path-specific code ownership hints
+/src/auth.js @Independent-Control-Assurance-source
+/src/ @Independent-Control-Assurance-source
+/UserProfile.jsx @Independent-Control-Assurance-source
+/docs/ @Independent-Control-Assurance-source
